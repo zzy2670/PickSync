@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Authors>zzy2670</Authors>
+    <Product>PickSync</Product>
+    <Deterministic>true</Deterministic>
+    <!-- Runtime pins must survive a clean checkout at a different commit or path. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/src/</PathMap>
+  </PropertyGroup>
+</Project>

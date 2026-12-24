@@ -1,0 +1,6 @@
+{
+  "cases": 20,
+  "matched_offsets_and_slot_order": true,
+  "baseline_batch_virtual_s": 1654.388,
+  "optimized_batch_virtual_s": 1576.056
+}

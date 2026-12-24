@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<RobotStudioAddIn xmlns="urn:abb-robotics-robotstudio-addin" autoLoad="true">
+  <ApplicationId>PickSync.portable014m</ApplicationId>
+  <AddInType>General</AddInType>
+  <Assembly>
+    <FileName>PickSync_PortableCell014m.dll</FileName>
+  </Assembly>
+  <MinimumHostVersion>26.3</MinimumHostVersion>
+  <Dependencies>Station</Dependencies>
+  <Platform>Any</Platform>
+</RobotStudioAddIn>

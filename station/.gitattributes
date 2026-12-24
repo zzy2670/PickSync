@@ -1,0 +1,3 @@
+# The portable add-in verifies the exact JSON bytes from the runtime archive.
+actor_config.json -text
+portable_cell.json -text

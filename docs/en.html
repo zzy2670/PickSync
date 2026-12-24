@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PickSync · Orthogonal regrasp and upright packing of pipe elbows with the ABB IRB 1300</title>
+<meta name="description" content="An ABB IRB 1300 picks up a pipe elbow lying flat on a stopped conveyor and sets it in a V-shaped fixture. With the fixture supporting the elbow, the robot releases the vacuum cup, grips the outside of the bend and places the elbow upright in the box. In RobotStudio run 140301, the robot filled two rows of three slots at an average of 17.605 s per transfer.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><nav><a class="brand" href="#top">PickSync</a><a href="#cell">Cell</a><a href="#geometry">Geometry</a><a href="#motion">Timing</a><a href="#cycle">Cycles</a><a href="#placement">Poses</a><a href="#start">Restore</a>
+<a href="https://github.com/zzy2670/PickSync">GitHub</a><a href="index.html" hreflang="zh-CN">中文</a></nav></header>
+<main id="top">
+<h1>PickSync · Orthogonal regrasp and upright packing of pipe elbows with the ABB IRB 1300</h1>
+<p>An ABB IRB 1300 picks up a pipe elbow lying flat on a stopped conveyor and sets it in a V-shaped fixture. With the fixture supporting the elbow, the robot releases the vacuum cup, grips the outside of the bend and places the elbow upright in the box. In RobotStudio run 140301, the robot filled two rows of three slots at an average of <strong>17.605 s</strong> per transfer.</p>
+
+<video autoplay muted loop playsinline preload="auto" controls src="media/demo.mp4"></video>
+<h2 id="cell">Workcell layout and control loop</h2>
+<p>The IRB 1300-7/1.40 carries a single vacuum cup. The RAPID tool <code>tVacuum</code> places the tool centre point (TCP) at the centre of the cup lip, 150 mm from the mounting flange.</p>
+<p>The station world frame coincides with <code>wobj0</code>, with Z pointing up. Each reference below locates the elbow’s CAD origin in world coordinates, in millimetres.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Station</th>
+<th>Reference (X, Y, Z)</th>
+<th>Location constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{S}</code> Stopped conveyor</td>
+<td>(600, −350, 350)</td>
+<td>Corrected by the measured infeed offset</td>
+</tr>
+<tr>
+<td><code>{F}</code> V fixture</td>
+<td>(850, 0, 350)</td>
+<td>Guides locate the elbow for the second pick</td>
+</tr>
+<tr>
+<td><code>{B}</code> 2 × 3 box</td>
+<td>(279.716, 680, 351.017)</td>
+<td>Slot 0 starts a grid with three columns along X and two rows along Y</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="media/fig1_workcell_and_closed_loop_en.svg" data-zoom><img src="media/fig1_workcell_and_closed_loop_en.png" alt="Figure 1. Workcell layout and signals between OmniCore and the C# simulation"></a><figcaption>Figure 1. Workcell layout and signals between OmniCore and the C# simulation</figcaption></figure>
+<p>The OmniCore virtual controller runs <a href="https://github.com/zzy2670/PickSync/blob/main/rapid/production.mod">production.mod</a>. The C# runtime advances the conveyor in simulation time, updates the part pose and derives vacuum feedback from contact between the cup and pipe wall.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>RAPID output</th>
+<th>Simulated input</th>
+<th>Trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>doBoxReset</code></td>
+<td><code>diBoxReady</code></td>
+<td>Confirm an empty box once per batch</td>
+</tr>
+<tr>
+<td><code>doFeedRequest</code></td>
+<td><code>diFeedReady</code></td>
+<td>Confirm each part has stopped at pickup</td>
+</tr>
+<tr>
+<td><code>doVacuum</code></td>
+<td><code>diVacuumOK</code></td>
+<td>Confirm each attachment or release</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="media/demo.mp4"><img src="media/hero_workcell_cycle_en.gif" alt="The sixth elbow travels from the conveyor through the fixture to slot 5"></a><figcaption>The sixth elbow travels from the conveyor through the fixture to slot 5</figcaption></figure>
+<h3>Infeed variation and pose sampling</h3>
+<p>In <code>ActorVisionSix</code>, <code>RandomFeedSix.Offsets</code> leaves the first elbow at its nominal pose. For each of the next five elbows, two independent draws of <code>u</code> in [0, 1) give X and Y offsets of <code>10u − 5</code> mm.</p>
+<p>The conveyor travels 1,380 mm at 460 mm/s, taking 3 s. <code>ConveyorTiming014</code> requires 200 ms of continuous standstill. <code>Advance</code> raises an exception if a conveyor simulation step exceeds 20 ms.</p>
+<p><a href="https://github.com/zzy2670/PickSync/blob/main/src/Actor/SimulatedVisionSix.cs">SimulatedVisionSix.Observe</a> reads <code>Transform.GlobalMatrix</code> from the stationary CAD instance. It subtracts the nominal translation and converts the difference from metres to millimetres.</p>
+<pre><code class="language-text">Δx = 1000 (x − x₀)
+Δy = 1000 (y − y₀)
+</code></pre>
+<p><code>VisionPublisherSix</code> checks the virtual controller ID and HOME path before writing the observation. It holds <code>visionReady</code> low until it has read back the sequence number, timestamp, part ID, frame and offsets.</p>
+<h3>Controller checks and target correction</h3>
+<ol>
+<li>RAPID raises <code>doFeedRequest</code> and waits for <code>diFeedReady = 1</code>.</li>
+<li>It waits for <code>visionReady</code> and <code>visionSequence = cycleIndex</code>. Feed and observation each have a 5 s timeout.</li>
+<li>The sequence must exceed <code>visionConsumedSequence</code>, the frame must be <code>station_world</code> and <code>visionPartId</code> must be nonempty.</li>
+<li>The controller checks each axis against ±5 mm. If either component exceeds the limit, it logs <code>INVALID_VISION</code> with error −100, closes the log and stops.</li>
+</ol>
+<p>After accepting the observation, the controller records its sequence and clears the ready flag. A common translation preserves the spacing between the approach, contact and lift targets.</p>
+<pre><code class="language-text">P′ = P + (Δx, Δy, 0)
+P ∈ {sourceApproach, sourceContact, sourceLift}
+</code></pre>
+<p>For part 2, Δx = −1.059 mm and Δy = 0.307 mm. The contact moves to (601.866, −242.193, 383.427) mm and the lift target remains 100 mm directly above it.</p>
+<p><code>TransferViaFixture</code> also selects the robot configuration for contact and lift. Positive Δy selects <code>[0,−1,−1,0]</code>. Zero or negative Δy selects <code>[−1,−2,−1,0]</code>.</p>
+<h2 id="geometry">Elbow geometry and orthogonal regrasp</h2>
+<p>The elbow follows a 30° circular arc in the XZ plane. The first opening lies in the XY plane with its centre at the CAD origin. For bend angle θ and centreline radius R, the centreline is</p>
+<pre><code class="language-text">c(θ) = (R(1 − cos θ), 0, R sin θ),    0° ≤ θ ≤ 30°
+</code></pre>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th style="text-align:right">Value</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outside diameter D</td>
+<td style="text-align:right">215 mm</td>
+<td>Outer radius 107.5 mm</td>
+</tr>
+<tr>
+<td>Wall thickness t</td>
+<td style="text-align:right">15 mm</td>
+<td>Bore D − 2t = 185 mm</td>
+</tr>
+<tr>
+<td>Bend radius R</td>
+<td style="text-align:right">192.5 mm</td>
+<td>Distance from bend centre to section centre</td>
+</tr>
+<tr>
+<td>Overall height H</td>
+<td style="text-align:right">150 mm</td>
+<td>(R + D/2) sin 30°</td>
+</tr>
+<tr>
+<td>Tool length</td>
+<td style="text-align:right">150 mm</td>
+<td>Mounting flange to TCP</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="media/fig6_cad_geometry_and_tool_frames_en.svg" data-zoom><img src="media/fig6_cad_geometry_and_tool_frames_en.png" alt="Figure 6. Isometric and orthographic views of the elbow and vacuum tool meshes with contact frames"></a><figcaption>Figure 6. Isometric and orthographic views of the elbow and vacuum tool meshes with contact frames</figcaption></figure>
+<p>The tool has a 60 mm flange, a 20 mm shaft and a 36 mm cup lip. The elbow height and tool length happen to coincide. The former is measured along the part’s Z axis and the latter along the tool axis.</p>
+<h3>Contact points and tool axes</h3>
+<p>C₁ lies on the side wall and C₂ on the outside of the bend. Both points are fixed in the part frame. At pickup and in the fixture, the part axes align with the world axes, so adding the respective part origin gives the nominal world position.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contact</th>
+<th>Part coordinates (mm)</th>
+<th>Nominal world coordinates (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C₁ · <code>sourceContact</code></td>
+<td>(2.924508, 107.500000, 33.427274)</td>
+<td>(602.924508, −242.500000, 383.427274)</td>
+</tr>
+<tr>
+<td>C₂ · <code>pFixturePick</code></td>
+<td>(−89.407786, 0, 102.606043)</td>
+<td>(760.592214, 0, 452.606043)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The positive tool Z axis points into the surface, opposite the outward normal. Its direction cosines in <code>wobj0</code> are</p>
+<pre><code class="language-text">z₁ = (0, −1, 0)
+z₂ = (cos 20°, 0, −sin 20°) ≈ (0.939692621, 0, −0.342020143)
+z₁ · z₂ = 0
+</code></pre>
+<figure><a href="media/fig2_orthogonal_regrasp_kinematics_en.svg" data-zoom><img src="media/fig2_orthogonal_regrasp_kinematics_en.png" alt="Figure 2. Orthogonal tool axes and measured infeed offsets for the six elbows"></a><figcaption>Figure 2. Orthogonal tool axes and measured infeed offsets for the six elbows</figcaption></figure>
+<p>The cup stays fixed relative to C₁ during the transfer. At the fixture, <code>pFixturePlace</code> puts the TCP at (852.925, 107.500, 383.427) mm. Once seated, the elbow remains in the fixture while the wrist moves around it to the fixed C₂ target.</p>
+<figure><a href="media/regrasp_orthogonality_en.gif"><img src="media/regrasp_orthogonality_en.gif" alt="Synchronized views of the wrist withdrawing from the side wall and approaching the outer bend"></a><figcaption>Synchronized views of the wrist withdrawing from the side wall and approaching the outer bend</figcaption></figure>
+<h2 id="motion">Vacuum interlocks and motion timing</h2>
+<p>Each elbow requires two attachments and two releases. At all four targets the robot stops at a <code>fine</code> point, dwells for 0.25 s and switches <code>doVacuum</code>. Each <code>WaitDI</code> allows up to 2 s for <code>diVacuumOK</code> to match the command.</p>
+<pre><code class="language-rapid">WaitTime \InPos,0.25;
+SetDO doVacuum,1;
+WaitDI diVacuumOK,1\MaxTime:=2;
+GripLoad elbowLoadAtC1;
+</code></pre>
+<p>After attachment, <code>GripLoad</code> selects <code>elbowLoadAtC1</code> or <code>elbowLoadAtC2</code>. Both describe the same 2.5 kg part, but its centre of mass in tool coordinates changes with the contact. A confirmed release restores <code>load0</code>.</p>
+<h3>RAPID stages and transitions</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right"><code>stage</code></th>
+<th>Motion and signals</th>
+<th>Transition condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>Clear outputs and return to <code>pHome</code></td>
+<td>Vacuum, feed and box inputs are low</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>Execute <code>ResetBox</code></td>
+<td>Empty-box acknowledgement rises and falls</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>Request a part and read its pose</td>
+<td>Observation accepted and clock started</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>Approach C₁ along −Y</td>
+<td>After attachment, lift 100 mm along +Z</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td>Seat the elbow and switch off vacuum</td>
+<td>Confirm release, retract 100 mm along +Y and dwell for 0.50 s</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td>Move via <code>pHome</code> to C₂ unloaded</td>
+<td>Confirm attachment, lift 10 mm vertically and withdraw to the approach point</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td>Pass <code>pBoxVia</code> and descend into the slot</td>
+<td>Confirm release and return to the slot approach point</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td>Return to <code>pHome</code>, stop the clock and log the cycle</td>
+<td>Clear the feed request and wait for the ready input to fall</td>
+</tr>
+</tbody>
+</table></div>
+<p>An immediate retreat along the inclined C₂ axis would move the elbow sideways. The initial <code>Offs(pFixturePick,0,0,10)</code> lifts the part above the 7 mm guides before the diagonal move to <code>pFixturePickApproach</code>.</p>
+<figure><a href="media/fig3_execution_stages_and_valve_timing_en.svg" data-zoom><img src="media/fig3_execution_stages_and_valve_timing_en.png" alt="Figure 3. Four handling stages. Panel (b) aligns commanded motion, in-position dwells and digital I/O from the RAPID sequence"></a><figcaption>Figure 3. Four handling stages. Panel (b) aligns commanded motion, in-position dwells and digital I/O from the RAPID sequence</figcaption></figure>
+<p>Joint transfers use a programmed TCP speed of 400 mm/s and linear approaches and withdrawals use 320 mm/s. On a timeout or other execution error, the handler stops any active clock, logs <code>ERRNO</code> and the stage, preserves the vacuum output and raises the error again.</p>
+<h2 id="cycle">Transfer times and the empty-travel experiment</h2>
+<h3>Timing breakdown for run 140301</h3>
+<p>The station timestamps the pose sample, C₁ attachment, fixture release, C₂ attachment and box release. The four intervals below are differences between successive timestamps, in seconds.</p>
+<p>RAPID starts <code>cycleClock</code> after pose acceptance and stops it upon return to <code>pHome</code>. The full cycle includes withdrawal from the box and the return move. Waiting for the feed occurs before the clock starts.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Slot</th>
+<th style="text-align:right">Sample to C₁</th>
+<th style="text-align:right">C₁ to fixture release</th>
+<th style="text-align:right">Release to C₂</th>
+<th style="text-align:right">C₂ to box release</th>
+<th style="text-align:right">RAPID cycle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2.328</td>
+<td style="text-align:right">2.284</td>
+<td style="text-align:right">4.340</td>
+<td style="text-align:right">4.924</td>
+<td style="text-align:right">16.894</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2.352</td>
+<td style="text-align:right">2.284</td>
+<td style="text-align:right">4.340</td>
+<td style="text-align:right">4.900</td>
+<td style="text-align:right">16.786</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2.544</td>
+<td style="text-align:right">2.284</td>
+<td style="text-align:right">4.316</td>
+<td style="text-align:right">5.092</td>
+<td style="text-align:right">16.986</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2.400</td>
+<td style="text-align:right">2.284</td>
+<td style="text-align:right">4.316</td>
+<td style="text-align:right">5.668</td>
+<td style="text-align:right">18.302</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">2.376</td>
+<td style="text-align:right">2.308</td>
+<td style="text-align:right">4.316</td>
+<td style="text-align:right">5.668</td>
+<td style="text-align:right">18.250</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">2.352</td>
+<td style="text-align:right">2.284</td>
+<td style="text-align:right">4.316</td>
+<td style="text-align:right">5.788</td>
+<td style="text-align:right">18.410</td>
+</tr>
+</tbody>
+</table></div>
+<p>For slot 0, the pose sample at 4,076 ms and attachment at 6,404 ms give a first interval of 2.328 s. The four intervals total 13.876 s, while the RAPID clock reads 16.894 s.</p>
+<p>The mean cycle was <strong>17.605 s</strong>, ranging from 16.786 s for slot 1 to 18.410 s for slot 5. Regrasp times spanned only 0.024 s. The final transfer took 4.924 s for slot 0 and 5.788 s for slot 5, a difference of <strong>0.864 s</strong>.</p>
+<h3>Paired trials with a fixed sequence of 20 parts</h3>
+<p>An earlier experiment held the infeed offsets and destination slot fixed for each pair. Batch 10003 ran the baseline and batch 10004 ran the revised empty moves. Both completed 20 parts, paired by cycle index.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Baseline</th>
+<th style="text-align:right">Revised</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean cycle</td>
+<td style="text-align:right">82.63 s</td>
+<td style="text-align:right">78.72 s</td>
+</tr>
+<tr>
+<td>Batch simulation time</td>
+<td style="text-align:right">1,654.388 s</td>
+<td style="text-align:right">1,576.056 s</td>
+</tr>
+<tr>
+<td>Completed</td>
+<td style="text-align:right">20/20</td>
+<td style="text-align:right">20/20</td>
+</tr>
+</tbody>
+</table></div>
+<p>The unrounded means give a <strong>4.74%</strong> reduction in cycle time. Throughput, measured as completed parts per second of batch simulation time, increased by <strong>4.97%</strong>.</p>
+<pre><code class="language-text">1 − 78.71635 / 82.6294 ≈ 4.74%
+(20 / 1576.056) / (20 / 1654.388) − 1 ≈ 4.97%
+</code></pre>
+<figure><a href="media/fig4_cycle_breakdown_and_trajectory_ablation_en.svg" data-zoom><img src="media/fig4_cycle_breakdown_and_trajectory_ablation_en.png" alt="Figure 4. Transfer intervals for run 140301 and the paired empty-travel trials in batches 10003 and 10004"></a><figcaption>Figure 4. Transfer intervals for run 140301 and the paired empty-travel trials in batches 10003 and 10004</figcaption></figure>
+<p><a href="https://github.com/zzy2670/PickSync/blob/main/rundata/baseline.csv">Baseline cycles</a> · <a href="https://github.com/zzy2670/PickSync/blob/main/rundata/optimized.csv">Revised cycles</a> · <a href="https://github.com/zzy2670/PickSync/blob/main/rundata/batch_optimization.json">Batch times</a></p>
+<h2 id="placement">Final poses and event checks</h2>
+<p>With <code>slot = cycleIndex − 1</code>, the robot fills the row at Y = 680 mm before moving to Y = 920 mm. Each row proceeds in increasing X. RAPID uses <code>slot + 1</code> to index the approach and placement arrays.</p>
+<figure><a href="media/multi_slot_packing_en.gif"><img src="media/multi_slot_packing_en.gif" alt="Six placements with the measured offsets, simulation time and active slot"></a><figcaption>Six placements with the measured offsets, simulation time and active slot</figcaption></figure>
+<p>The table gives the measured world coordinates of each part’s CAD origin. The three translation entries in <code>actual_world_matrix_m[12:15]</code> are multiplied by 1,000 to convert metres to millimetres. Δx and Δy refer to the same part at the conveyor.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Slot</th>
+<th style="text-align:right">Δx (mm)</th>
+<th style="text-align:right">Δy (mm)</th>
+<th style="text-align:right">X (mm)</th>
+<th style="text-align:right">Y (mm)</th>
+<th style="text-align:right">Z (mm)</th>
+<th>Pose and release</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.000</td>
+<td style="text-align:right">0.000</td>
+<td style="text-align:right">279.716</td>
+<td style="text-align:right">680.000</td>
+<td style="text-align:right">351.017</td>
+<td>Ry(70°) · Detached</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">−1.059</td>
+<td style="text-align:right">0.307</td>
+<td style="text-align:right">459.417</td>
+<td style="text-align:right">680.000</td>
+<td style="text-align:right">351.017</td>
+<td>Ry(70°) · Detached</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.358</td>
+<td style="text-align:right">−1.003</td>
+<td style="text-align:right">639.117</td>
+<td style="text-align:right">680.000</td>
+<td style="text-align:right">351.017</td>
+<td>Ry(70°) · Detached</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1.369</td>
+<td style="text-align:right">1.532</td>
+<td style="text-align:right">279.717</td>
+<td style="text-align:right">920.000</td>
+<td style="text-align:right">351.017</td>
+<td>Ry(70°) · Detached</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">−3.501</td>
+<td style="text-align:right">−1.938</td>
+<td style="text-align:right">459.417</td>
+<td style="text-align:right">920.000</td>
+<td style="text-align:right">351.017</td>
+<td>Ry(70°) · Detached</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">−3.414</td>
+<td style="text-align:right">−1.493</td>
+<td style="text-align:right">639.117</td>
+<td style="text-align:right">920.000</td>
+<td style="text-align:right">351.017</td>
+<td>Ry(70°) · Detached</td>
+</tr>
+</tbody>
+</table></div>
+<p>The upright target <code>Ry(70°)</code> rotates the part frame by 70° about Y. For each slot the verifier checks that the origin lies inside the box and that the pose is within 1 mm and 2° of the assigned target.</p>
+<p>Removing the braces from <code>vision_part_id</code> in the <a href="https://github.com/zzy2670/PickSync/blob/main/rundata/cycles.csv">controller log</a> gives the <code>part_id</code> used in the <a href="https://github.com/zzy2670/PickSync/blob/main/rundata/events.csv">event log</a> and <a href="https://github.com/zzy2670/PickSync/blob/main/rundata/final_placements.json">final transforms</a>.</p>
+<p>Each ID has four events in order, <code>C1 → fixture → C2 → box</code>. The 24 events end with six distinct occupied slots and all parts detached. The <a href="https://github.com/zzy2670/PickSync/blob/main/rundata/run_summary.json">run summary</a> records a normal stop and zero RAPID errors.</p>
+<figure><a href="media/fig5_six_slot_placement_and_event_audit_en.svg" data-zoom><img src="media/fig5_six_slot_placement_and_event_audit_en.png" alt="Figure 5. Final slot coordinates and the four events associated with each part ID"></a><figcaption>Figure 5. Final slot coordinates and the four events associated with each part ID</figcaption></figure>
+<h2 id="start">Source layout and station restore</h2>
+<pre><code class="language-text">PickSync/
+├── rapid/
+│   └── production.mod
+├── src/
+│   ├── Actor/
+│   ├── Monitor/
+│   ├── Runtime/
+│   ├── Addin/
+│   └── build.ps1
+├── cad/
+├── station/
+│   ├── actor_config.json
+│   ├── portable_cell.json
+│   ├── PickSync.PortableCell.rsaddin
+│   └── manifest.json
+├── rundata/
+├── scripts/
+├── tests/
+├── media/
+└── docs/
+</code></pre>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Entry points and responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/zzy2670/PickSync/tree/main/src/Actor">Actor</a></td>
+<td><code>ActorModel014</code> advances feed and attachment states. <code>SimulatedVisionSix</code> samples the part pose.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/zzy2670/PickSync/tree/main/src/Monitor">Monitor</a></td>
+<td><code>NativeMonitor014</code> checks contact, support and transitions. It compiles into Runtime.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/zzy2670/PickSync/tree/main/src/Runtime">Runtime</a></td>
+<td><code>OnePieceSupervisor014</code> supervises execution and <code>ProductionBinding014</code> links the controller to run records.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/zzy2670/PickSync/tree/main/src/Addin">Addin</a></td>
+<td><code>AddInMain014</code> registers the toolbar command and prepares the station, controller and RAPID module.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/zzy2670/PickSync/blob/main/station/manifest.json">station</a></td>
+<td>Maps 31 geometry instances to 14 STL files and lists download checksums.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Offline analysis</h3>
+<p>Run these commands from the repository root with Python 3. The first recalculates both experiments. The second runs the tests and checks repository files, links and media. It requires Git and FFmpeg’s <code>ffprobe</code> on PATH.</p>
+<pre><code class="language-powershell">py -3 scripts/analyze_cycle_logs.py
+py -3 scripts/verify_repo.py
+</code></pre>
+<h3>Rebuilding the meshes and figures</h3>
+<p>Both generators write their STL and geometry manifest to <a href="https://github.com/zzy2670/PickSync/blob/main/cad/README.md">cad/</a>. Select millimetres on import. The Figure 6 script reads the meshes and writes PNG and SVG files in both languages to <code>media/</code> and <code>docs/media/</code>.</p>
+<pre><code class="language-powershell">py -3 -m pip install numpy scipy matplotlib
+py -3 cad/generate_elbow_models.py
+py -3 cad/generate_vacuum_tool.py
+py -3 scripts/build_cad_figure.py
+</code></pre>
+<p>Keep the original SVGs for Figures 1 and 2 when rebuilding Figures 1–5. They contain the background images. The animation script also uses FFmpeg 6+ and Microsoft YaHei.</p>
+<pre><code class="language-powershell">py -3 -m pip install &quot;Pillow&gt;=10&quot; opencv-python
+py -3 scripts/build_publication_figures.py
+py -3 scripts/build_motion.py
+</code></pre>
+<h3>Compiling the C# projects</h3>
+<p>Install RobotStudio 2026 and the .NET 10 SDK on Windows. The build script references ABB assemblies in the RobotStudio Bin directory and builds Actor, Runtime and Addin in sequence.</p>
+<pre><code class="language-powershell">dotnet --list-sdks
+powershell -ExecutionPolicy Bypass -File src/build.ps1
+</code></pre>
+<p>If the default SDK is older, pass the path to the .NET 10 executable with <code>-Dotnet</code>. Use <code>-RobotStudioBin</code> for a custom installation. The <a href="https://github.com/zzy2670/PickSync/blob/main/src/README.md">build notes</a> list the output paths.</p>
+<h3>Restoring the RobotStudio 2026 virtual cell</h3>
+<p>Download these files from <a href="https://github.com/zzy2670/PickSync/releases/tag/v1.0.0">v1.0.0</a> into the current user’s Downloads directory.</p>
+<ul>
+<li><a href="https://github.com/zzy2670/PickSync/releases/download/v1.0.0/PickSync-workcell-v1.0.0.rspag">PickSync-workcell-v1.0.0.rspag</a></li>
+<li><a href="https://github.com/zzy2670/PickSync/releases/download/v1.0.0/PickSync-runtime-v1.0.0.rspak">PickSync-runtime-v1.0.0.rspak</a></li>
+<li><code>SHA256SUMS.txt</code></li>
+</ul>
+<p>Verify the downloads and internal asset hashes, then run the launcher preflight. <code>-CheckOnly</code> checks dependencies and file bindings without opening RobotStudio.</p>
+<pre><code class="language-powershell">py -3 scripts/verify_repo.py --assets &quot;$HOME\Downloads&quot;
+powershell -ExecutionPolicy Bypass -File scripts/Start-RobotStudio.ps1 -CheckOnly
+</code></pre>
+<p>Close existing RobotStudio windows. The launcher stages the add-in and its assets in a temporary directory and loads it for this session with <code>/addin:</code>. Disable any installed copy of the same add-in first.</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File scripts/Start-RobotStudio.ps1
+</code></pre>
+<p>The launcher uses the packaged DLLs by default. Append <code>-FromBuild</code> to test the local build. For a different download location, supply the full package path with <code>-RuntimePackage</code>.</p>
+<ol>
+<li>Use <strong>Unpack &amp; Work</strong> to restore the <code>.rspag</code> into an empty directory. Keep the restored OmniCore virtual controller mapped to the station.</li>
+<li>Open the initial scene with simulation stopped at time zero, the virtual controller in Auto and virtual I/O at zero.</li>
+<li>Click <strong>Prepare and Run (6 parts)</strong> once on the user toolbar. The add-in checks the controller and geometry before starting the six cycles.</li>
+<li>In <code>Runs</code> beside the station directory, check for six cycle records, 24 events and the final poses in slots 0–5.</li>
+</ol>
+<p>If the toolbar shows <code>Run blocked</code>, keep the log and check controller mapping, initial state and asset hashes against the <a href="https://github.com/zzy2670/PickSync/blob/main/docs/STATION_RESTORE_GUIDE.md">restore guide</a> before retrying from a fresh scene.</p>
+<p><a href="https://github.com/zzy2670/PickSync">PickSync</a> source code is available under the <a href="https://github.com/zzy2670/PickSync/blob/main/LICENSE">MIT licence</a>. ABB licence terms apply to RobotStudio and the OmniCore SDK.</p>
+</main>
+<dialog><form method="dialog"><button>Close ×</button></form><img alt=""></dialog>
+</body>
+</html>

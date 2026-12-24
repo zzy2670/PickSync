@@ -1,0 +1,151 @@
+{
+  "assets": {
+    "ActorDll": {
+      "path": "Runtime014/PickSync_Model014_ActorVisionSixM5.dll",
+      "sha256": "5E9102BFBC43BA5D3B420A460929899FE9F4FC719E1FAD3393958FEF543C5905"
+    },
+    "ActorConfig": {
+      "path": "Runtime014/actor_config.json",
+      "sha256": "AAEB1E130A5FD6A4F2499D1B61E0E6ADBC1E9EDCF4780D5A53532CADAA7D5794"
+    },
+    "PriorIds": {
+      "path": "Runtime014/prior_ids.json",
+      "sha256": "A71E2048FE40C404C4DECFD29FCAE724B87070C69C57918D5984DCD5CDCAF7C4"
+    },
+    "ProductionModule": {
+      "path": "Runtime014/production.mod",
+      "sha256": "FF6BE99EA918C0949CB1557B8B9FB41D93D151DA1B37AE804C28A51F4345DF03"
+    }
+  },
+  "geometry": {
+    "ConveyorSurface": {
+      "path": "Runtime014/geometry/cd1c1195ca5a97f69a910e332a6f83928794176c917a9476a45486a2c38eb67b.stl",
+      "sha256": "CD1C1195CA5A97F69A910E332A6F83928794176C917A9476A45486A2C38EB67B"
+    },
+    "ConveyorBeltReturn": {
+      "path": "Runtime014/geometry/4ed4400eacef2a16e177e8467013fdbc909cf30bbf4bb1f51c66d2e729c53f21.stl",
+      "sha256": "4ED4400EACEF2A16E177E8467013FDBC909CF30BBF4BB1F51C66D2E729C53F21"
+    },
+    "ConveyorBeltWraps": {
+      "path": "Runtime014/geometry/e0197f56d1f5640e4cfa6c8a9c32c173353503983b4bb735f1e337998236f4e3.stl",
+      "sha256": "E0197F56D1F5640E4CFA6C8A9C32C173353503983B4BB735F1E337998236F4E3"
+    },
+    "ConveyorEndRollers": {
+      "path": "Runtime014/geometry/61026bdeebf8e541bed23b7b3f7fcd1f37e68a2a8ca59535e035ad0ea4a99cb7.stl",
+      "sha256": "61026BDEEBF8E541BED23B7B3F7FCD1F37E68A2A8CA59535E035AD0EA4A99CB7"
+    },
+    "ConveyorFrame": {
+      "path": "Runtime014/geometry/794d1bf9d87835029bf5e97f6bdacbe23137cc1cd1f5367ecf150672a7b7fbca.stl",
+      "sha256": "794D1BF9D87835029BF5E97F6BDACBE23137CC1CD1F5367ECF150672A7B7FBCA"
+    },
+    "InterimFixtureBase": {
+      "path": "Runtime014/geometry/a4ba0d961273e07f084ed95ccd97941c942d96802dcffe88384c4b2b58edfe2e.stl",
+      "sha256": "A4BA0D961273E07F084ED95CCD97941C942D96802DCFFE88384C4B2B58EDFE2E"
+    },
+    "PackingSupportRollers": {
+      "path": "Runtime014/geometry/59c77461ad1fb3236ce0c1f1e8b23b05821aced9330c993e7a9509e5b07c80e2.stl",
+      "sha256": "59C77461AD1FB3236CE0C1F1E8B23B05821ACED9330C993E7A9509E5B07C80E2"
+    },
+    "PackingSupportFrame": {
+      "path": "Runtime014/geometry/78b07207f97fcebe648fd168f566d0b02c9be171bc7ce6f6b0f42fbe87da3c5a.stl",
+      "sha256": "78B07207F97FCEBE648FD168F566D0B02C9BE171BC7CE6F6B0F42FBE87DA3C5A"
+    },
+    "InterimFixtureRadialGuides": {
+      "path": "Runtime014/geometry/ee55daa5ffb80083b6775a30d6873c527121e9be4f4804bbbe67852219897414.stl",
+      "sha256": "EE55DAA5FFB80083B6775A30D6873C527121E9BE4F4804BBBE67852219897414"
+    },
+    "InterimFixtureAnnularPads": {
+      "path": "Runtime014/geometry/dba9c0f888089f148026bcd7631742a85f6b44ab052bda8cbefc7d427005521f.stl",
+      "sha256": "DBA9C0F888089F148026BCD7631742A85F6B44AB052BDA8CBEFC7D427005521F"
+    },
+    "SourcePart": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "FixturePart": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "BoxPart_1": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "PackingCradle_PositiveY_BoxPart_1": {
+      "path": "Runtime014/geometry/2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d.stl",
+      "sha256": "2AD5F9F10EEC2BABDFD78F155D3C78D3B02302110D78904A17F89FA0777F437D"
+    },
+    "PackingCradle_NegativeY_BoxPart_1": {
+      "path": "Runtime014/geometry/a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6.stl",
+      "sha256": "A6FE4427FA450399404AB12F6E7A652FC6EE47D34A47B292A84C855D5743D5E6"
+    },
+    "BoxPart_2": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "PackingCradle_PositiveY_BoxPart_2": {
+      "path": "Runtime014/geometry/2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d.stl",
+      "sha256": "2AD5F9F10EEC2BABDFD78F155D3C78D3B02302110D78904A17F89FA0777F437D"
+    },
+    "PackingCradle_NegativeY_BoxPart_2": {
+      "path": "Runtime014/geometry/a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6.stl",
+      "sha256": "A6FE4427FA450399404AB12F6E7A652FC6EE47D34A47B292A84C855D5743D5E6"
+    },
+    "BoxPart_3": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "PackingCradle_PositiveY_BoxPart_3": {
+      "path": "Runtime014/geometry/2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d.stl",
+      "sha256": "2AD5F9F10EEC2BABDFD78F155D3C78D3B02302110D78904A17F89FA0777F437D"
+    },
+    "PackingCradle_NegativeY_BoxPart_3": {
+      "path": "Runtime014/geometry/a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6.stl",
+      "sha256": "A6FE4427FA450399404AB12F6E7A652FC6EE47D34A47B292A84C855D5743D5E6"
+    },
+    "BoxPart_4": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "PackingCradle_PositiveY_BoxPart_4": {
+      "path": "Runtime014/geometry/2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d.stl",
+      "sha256": "2AD5F9F10EEC2BABDFD78F155D3C78D3B02302110D78904A17F89FA0777F437D"
+    },
+    "PackingCradle_NegativeY_BoxPart_4": {
+      "path": "Runtime014/geometry/a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6.stl",
+      "sha256": "A6FE4427FA450399404AB12F6E7A652FC6EE47D34A47B292A84C855D5743D5E6"
+    },
+    "BoxPart_5": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "PackingCradle_PositiveY_BoxPart_5": {
+      "path": "Runtime014/geometry/2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d.stl",
+      "sha256": "2AD5F9F10EEC2BABDFD78F155D3C78D3B02302110D78904A17F89FA0777F437D"
+    },
+    "PackingCradle_NegativeY_BoxPart_5": {
+      "path": "Runtime014/geometry/a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6.stl",
+      "sha256": "A6FE4427FA450399404AB12F6E7A652FC6EE47D34A47B292A84C855D5743D5E6"
+    },
+    "BoxPart_6": {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48A79BDD4B5BF71AD5079EEE85CA70B8FDC73D2BF4A9C3264BB36A8A22CC8F9F"
+    },
+    "PackingCradle_PositiveY_BoxPart_6": {
+      "path": "Runtime014/geometry/2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d.stl",
+      "sha256": "2AD5F9F10EEC2BABDFD78F155D3C78D3B02302110D78904A17F89FA0777F437D"
+    },
+    "PackingCradle_NegativeY_BoxPart_6": {
+      "path": "Runtime014/geometry/a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6.stl",
+      "sha256": "A6FE4427FA450399404AB12F6E7A652FC6EE47D34A47B292A84C855D5743D5E6"
+    },
+    "VacuumTool": {
+      "path": "Runtime014/geometry/6a5782c9166d44709fcf2c0d2e4d16f685487c2903905bbba14a3a6812f0afac.stl",
+      "sha256": "6A5782C9166D44709FCF2C0D2E4D16F685487C2903905BBBA14A3A6812F0AFAC"
+    }
+  },
+  "robotLibrary": {
+    "path": "Runtime014/geometry/IRB1300_7_140.rslib",
+    "sha256": "286DDCAF21F723C80E72C62244FD4C5B0CF9770763E73645546C869377AB5DD6"
+  },
+  "notes": "Companion assets follow this Runtime014 folder; actual station/controller paths are obtained from the mapped station."
+}

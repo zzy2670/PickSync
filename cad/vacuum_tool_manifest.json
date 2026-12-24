@@ -1,0 +1,112 @@
+{
+  "file": "vacuum_tool_TCP150mm.stl",
+  "units": "mm; STL is unitless, choose millimetres when importing",
+  "layout_tool": {
+    "tcp_translation_flange_mm": [
+      0,
+      0,
+      150
+    ],
+    "tcp_quaternion_flange_wxyz": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "mass_kg": 1,
+    "cog_flange_mm": [
+      0,
+      0,
+      75
+    ],
+    "inertia_kg_m2": [
+      0.001,
+      0.001,
+      0.001
+    ],
+    "calibrated": false
+  },
+  "geometry_frame": "Origin at mounting flange plane centre; +Z toward cup contact face. Mount identity at robot flange.",
+  "profile_radius_z_mm": [
+    [
+      30,
+      0
+    ],
+    [
+      30,
+      7.9999999950000005
+    ],
+    [
+      10,
+      7.9999999950000005
+    ],
+    [
+      10,
+      120.0
+    ],
+    [
+      8,
+      130.000000005
+    ],
+    [
+      11,
+      133.999999995
+    ],
+    [
+      9,
+      138.0
+    ],
+    [
+      18,
+      145.000000005
+    ],
+    [
+      18,
+      150.0
+    ]
+  ],
+  "tcp_contact_position_flange_mm": [
+    0.0,
+    0.0,
+    150.0
+  ],
+  "contact_face": "Solid disk of radius 18 mm at z=TCP.z with a central vertex.",
+  "contact_face_outward_normal_flange": [
+    0,
+    0,
+    1
+  ],
+  "tool_positive_z_flange": [
+    0,
+    0,
+    1
+  ],
+  "mounting_interface": "Simplified flange disk radius30mm x height8mm at TCP length150mm; screw pattern omitted.",
+  "validation": {
+    "vertices": 866,
+    "triangles": 1728,
+    "bytes": 86484,
+    "closed_two_manifold": true,
+    "consistent_winding": true,
+    "euler_characteristic": 2,
+    "positive_volume_mm3": 71959.13888949092,
+    "bbox_min_mm": [
+      -30.0,
+      -30.0,
+      0.0
+    ],
+    "bbox_max_mm": [
+      30.0,
+      30.0,
+      150.0
+    ],
+    "bbox_size_mm": [
+      60.0,
+      60.0,
+      150.0
+    ],
+    "tcp_material_vertex_exact": true,
+    "binary_stl_reread_passed": true
+  },
+  "model_scope": "Solid contact disk. Tool mass and inertia are controller inputs."
+}

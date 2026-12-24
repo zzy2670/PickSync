@@ -1,0 +1,158 @@
+{
+  "station": "IRB 1300 / OmniCore",
+  "software": "RobotStudio 2026",
+  "release": "https://github.com/zzy2670/PickSync/releases/tag/v1.0.0",
+  "downloads": [
+    {
+      "name": "PickSync-workcell-v1.0.0.rspag",
+      "bytes": 1977038,
+      "sha256": "13cf1ebd5d0cd9e33830841e7a968231cdaccec2c52970c7cfbe153e747ce8a6"
+    },
+    {
+      "name": "PickSync-runtime-v1.0.0.rspak",
+      "bytes": 1978305,
+      "sha256": "08027fa9ed3c47483909eb11e73d6d73606a74b0155327d0317b6255579a66b2"
+    }
+  ],
+  "package_root": "PickSync.runtime-1.0.0/RobotStudio/Add-In-net10.0/",
+  "geometry": [
+    {
+      "path": "Runtime014/geometry/cd1c1195ca5a97f69a910e332a6f83928794176c917a9476a45486a2c38eb67b.stl",
+      "sha256": "cd1c1195ca5a97f69a910e332a6f83928794176c917a9476a45486a2c38eb67b",
+      "bytes": 684,
+      "instances": [
+        "ConveyorSurface"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/4ed4400eacef2a16e177e8467013fdbc909cf30bbf4bb1f51c66d2e729c53f21.stl",
+      "sha256": "4ed4400eacef2a16e177e8467013fdbc909cf30bbf4bb1f51c66d2e729c53f21",
+      "bytes": 684,
+      "instances": [
+        "ConveyorBeltReturn"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/e0197f56d1f5640e4cfa6c8a9c32c173353503983b4bb735f1e337998236f4e3.stl",
+      "sha256": "e0197f56d1f5640e4cfa6c8a9c32c173353503983b4bb735f1e337998236f4e3",
+      "bytes": 26084,
+      "instances": [
+        "ConveyorBeltWraps"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/61026bdeebf8e541bed23b7b3f7fcd1f37e68a2a8ca59535e035ad0ea4a99cb7.stl",
+      "sha256": "61026bdeebf8e541bed23b7b3f7fcd1f37e68a2a8ca59535e035ad0ea4a99cb7",
+      "bytes": 25684,
+      "instances": [
+        "ConveyorEndRollers"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/794d1bf9d87835029bf5e97f6bdacbe23137cc1cd1f5367ecf150672a7b7fbca.stl",
+      "sha256": "794d1bf9d87835029bf5e97f6bdacbe23137cc1cd1f5367ecf150672a7b7fbca",
+      "bytes": 8484,
+      "instances": [
+        "ConveyorFrame"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/a4ba0d961273e07f084ed95ccd97941c942d96802dcffe88384c4b2b58edfe2e.stl",
+      "sha256": "a4ba0d961273e07f084ed95ccd97941c942d96802dcffe88384c4b2b58edfe2e",
+      "bytes": 3684,
+      "instances": [
+        "InterimFixtureBase"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/59c77461ad1fb3236ce0c1f1e8b23b05821aced9330c993e7a9509e5b07c80e2.stl",
+      "sha256": "59c77461ad1fb3236ce0c1f1e8b23b05821aced9330c993e7a9509e5b07c80e2",
+      "bytes": 278484,
+      "instances": [
+        "PackingSupportRollers"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/78b07207f97fcebe648fd168f566d0b02c9be171bc7ce6f6b0f42fbe87da3c5a.stl",
+      "sha256": "78b07207f97fcebe648fd168f566d0b02c9be171bc7ce6f6b0f42fbe87da3c5a",
+      "bytes": 6084,
+      "instances": [
+        "PackingSupportFrame"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/ee55daa5ffb80083b6775a30d6873c527121e9be4f4804bbbe67852219897414.stl",
+      "sha256": "ee55daa5ffb80083b6775a30d6873c527121e9be4f4804bbbe67852219897414",
+      "bytes": 24984,
+      "instances": [
+        "InterimFixtureRadialGuides"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/dba9c0f888089f148026bcd7631742a85f6b44ab052bda8cbefc7d427005521f.stl",
+      "sha256": "dba9c0f888089f148026bcd7631742a85f6b44ab052bda8cbefc7d427005521f",
+      "bytes": 19884,
+      "instances": [
+        "InterimFixtureAnnularPads"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f.stl",
+      "sha256": "48a79bdd4b5bf71ad5079eee85ca70b8fdc73d2bf4a9c3264bb36a8a22cc8f9f",
+      "bytes": 940884,
+      "instances": [
+        "SourcePart",
+        "FixturePart",
+        "BoxPart_1",
+        "BoxPart_2",
+        "BoxPart_3",
+        "BoxPart_4",
+        "BoxPart_5",
+        "BoxPart_6"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d.stl",
+      "sha256": "2ad5f9f10eec2babdfd78f155d3c78d3b02302110d78904a17f89fa0777f437d",
+      "bytes": 32684,
+      "instances": [
+        "PackingCradle_PositiveY_BoxPart_1",
+        "PackingCradle_PositiveY_BoxPart_2",
+        "PackingCradle_PositiveY_BoxPart_3",
+        "PackingCradle_PositiveY_BoxPart_4",
+        "PackingCradle_PositiveY_BoxPart_5",
+        "PackingCradle_PositiveY_BoxPart_6"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6.stl",
+      "sha256": "a6fe4427fa450399404ab12f6e7a652fc6ee47d34a47b292a84c855d5743d5e6",
+      "bytes": 32684,
+      "instances": [
+        "PackingCradle_NegativeY_BoxPart_1",
+        "PackingCradle_NegativeY_BoxPart_2",
+        "PackingCradle_NegativeY_BoxPart_3",
+        "PackingCradle_NegativeY_BoxPart_4",
+        "PackingCradle_NegativeY_BoxPart_5",
+        "PackingCradle_NegativeY_BoxPart_6"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/6a5782c9166d44709fcf2c0d2e4d16f685487c2903905bbba14a3a6812f0afac.stl",
+      "sha256": "6a5782c9166d44709fcf2c0d2e4d16f685487c2903905bbba14a3a6812f0afac",
+      "bytes": 86484,
+      "instances": [
+        "VacuumTool"
+      ]
+    },
+    {
+      "path": "Runtime014/geometry/IRB1300_7_140.rslib",
+      "sha256": "286ddcaf21f723c80e72c62244fd4c5b0cf9770763e73645546c869377ab5dd6",
+      "bytes": 1526061,
+      "instances": [
+        "IRB1300"
+      ]
+    }
+  ],
+  "rapid_sha256": "ff6be99ea918c0949cb1557b8b9fb41d93d151da1b37ae804c28a51f4345df03"
+}
